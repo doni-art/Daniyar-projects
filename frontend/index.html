@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AQYL Mentor — умный помощник студента</title>
+  <meta name="description" content="AI-помощник, генератор тестов и планировщик подготовки к экзаменам. Учебный проект на Microsoft Azure.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f5fbf'/%3E%3Cpath d='M20 46 32 16l12 30M25 37h14' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#fff"/><path d="M14 35 24 11l10 24M18 28h12" stroke="#1f5fbf" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="12" r="3.2" fill="#12b5a6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 9 2 2 3-4M8 16h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-gpa" viewBox="0 0 24 24"><path d="M3 9 12 4l9 5-9 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 12v5c3 2 7 2 10 0v-5M21 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2L4 8M4 3v5h5M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-6z M12 14l8-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ======================= LOGIN ======================= -->
+<section id="login" class="login hidden">
+  <div class="login-art">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="brand"><svg width="44" height="44"><use href="#logo"/></svg><div>AQYL Mentor<small data-i="brand_sub">Cloud-native AI platform</small></div></div>
+
+    <div>
+      <svg class="hero" viewBox="0 0 560 420" role="img" aria-label="Иллюстрация: ноутбук с AI-ассистентом и учебные карточки">
+        <defs>
+          <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe9ff"/></linearGradient>
+          <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd6c6"/><stop offset="1" stop-color="#1f8fe5"/></linearGradient>
+          <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36a"/><stop offset="1" stop-color="#ff8a5b"/></linearGradient>
+        </defs>
+        <!-- neural links -->
+        <g stroke="#9fc4ff" stroke-width="1.6" stroke-dasharray="5 7" fill="none" opacity=".8">
+          <path d="M280 190 90 80"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="3s" repeatCount="indefinite"/></path>
+          <path d="M280 190 480 70"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="3.4s" repeatCount="indefinite"/></path>
+          <path d="M280 190 500 290"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="2.8s" repeatCount="indefinite"/></path>
+          <path d="M280 190 60 290"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="3.2s" repeatCount="indefinite"/></path>
+        </g>
+        <g fill="#cfe2ff"><circle cx="90" cy="80" r="6"/><circle cx="480" cy="70" r="6"/><circle cx="500" cy="290" r="6"/><circle cx="60" cy="290" r="6"/></g>
+        <!-- laptop -->
+        <g>
+          <ellipse cx="280" cy="336" rx="230" ry="10" fill="#071c45" opacity=".45"/>
+          <rect x="140" y="110" width="280" height="190" rx="16" fill="#0f2f6e"/>
+          <rect x="150" y="120" width="260" height="170" rx="10" fill="url(#scr)"/>
+          <rect x="166" y="136" width="90" height="10" rx="5" fill="#1f5fbf"/>
+          <rect x="166" y="154" width="150" height="7" rx="3.5" fill="#b9cdf0"/>
+          <!-- chat on screen -->
+          <rect x="166" y="178" width="130" height="30" rx="12" fill="#e8f0fd"/>
+          <rect x="176" y="188" width="90" height="6" rx="3" fill="#8fb0e6"/>
+          <rect x="260" y="218" width="134" height="34" rx="12" fill="#1f5fbf"/>
+          <rect x="272" y="230" width="100" height="6" rx="3" fill="#cfe0ff"/>
+          <circle cx="388" cy="140" r="14" fill="url(#gA)"><animate attributeName="r" values="14;16;14" dur="2.4s" repeatCount="indefinite"/></circle>
+          <path d="M382 140l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M104 300h352l24 28H80z" fill="#1d4f9f"/><rect x="236" y="306" width="88" height="6" rx="3" fill="#0f2f6e" opacity=".6"/>
+        </g>
+        <!-- floating cards -->
+        <g class="floaty"><g transform="translate(20 130)">
+          <rect width="124" height="64" rx="16" fill="#fff"/><rect x="14" y="14" width="36" height="36" rx="11" fill="url(#gA)"/>
+          <text x="26" y="39" font-size="17" font-weight="800" fill="#fff" font-family="Inter,sans-serif">A</text>
+          <text x="58" y="30" font-size="11" fill="#6b7a90" font-family="Inter,sans-serif">GPA</text><text x="58" y="48" font-size="17" font-weight="800" fill="#1b2a41" font-family="Inter,sans-serif">3.87</text></g></g>
+        <g class="floaty" style="animation-delay:-1.8s"><g transform="translate(418 150)">
+          <rect width="128" height="64" rx="16" fill="#fff"/><rect x="14" y="14" width="36" height="36" rx="11" fill="url(#gB)"/>
+          <path d="M23 33l6 6 11-12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="58" y="30" font-size="11" fill="#6b7a90" font-family="Inter,sans-serif">Quiz</text><text x="58" y="48" font-size="17" font-weight="800" fill="#1b2a41" font-family="Inter,sans-serif">92%</text></g></g>
+        <g class="floaty" style="animation-delay:-3.2s"><g transform="translate(236 30)">
+          <rect width="112" height="52" rx="14" fill="#fff"/><rect x="12" y="12" width="28" height="28" rx="9" fill="#e8f0fd"/>
+          <path d="M20 22h12M20 27h8M20 32h12" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="48" y="31" font-size="12" font-weight="700" fill="#1b2a41" font-family="Inter,sans-serif">AI-помощник</text></g></g>
+        <!-- grad cap -->
+        <g class="floaty" style="animation-delay:-.9s" transform="translate(448 285)"><path d="M0 14 34 0l34 14-34 14z" fill="#12306f"/><path d="M14 22v14c12 8 28 8 40 0V22" fill="#1d4f9f"/><path d="M62 17v20" stroke="#ffd36a" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="40" r="4" fill="#ffd36a"/></g>
+      </svg>
+      <h1 data-i="art_title">Учитесь быстрее с AI-помощником</h1>
+      <p data-i="art_text">AI-помощник по вашим предметам, тесты из конспектов и план подготовки к сессии — в одном личном кабинете.</p>
+    </div>
+    <div style="font-size:12px;opacity:.7" data-i="project_note">Учебный проект · Microsoft Azure</div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-card">
+      <div class="lang" data-lang-switch></div>
+
+      <!-- step 1 -->
+      <form id="form-login" autocomplete="on">
+        <h2 data-i="login_title">Войти в личный кабинет</h2>
+        <p class="sub" data-i="login_sub">AQYL Mentor</p>
+        <label class="field"><span id="contact-label">Email</span>
+          <input class="input" id="inp-login" type="email" maxlength="254" autocomplete="username" required>
+        </label>
+        <label class="field"><span data-i="password">Пароль</span>
+          <input class="input" id="inp-pass" type="password" autocomplete="current-password" maxlength="1024" required>
+        </label>
+        <p id="password-hint" class="hint hidden" data-i="minimum"></p>
+        <button type="button" class="link" id="forgot" data-i="forgot"></button>
+        <div class="err" role="alert" id="login-err"></div>
+        <button class="btn" style="width:100%" id="submit-login">Войти</button>
+        <div class="row-between" style="margin-top:16px">
+          <button type="button" class="link" id="switch-login">Регистрация</button>
+          <button type="button" class="link" id="resume-code" data-i="resume"></button>
+        </div>
+      </form>
+
+      <form id="form-otp" class="hidden" novalidate>
+        <h2 data-i="twofa">Подтверждение почты</h2>
+        <p class="sub" data-i="twofa_sub">Введите 6-значный код подтверждения</p>
+        <div class="otp" id="otp"></div>
+        <label class="field hidden" id="new-password"><span data-i="new_password"></span>
+          <input id="reset-pass" class="input" type="password" autocomplete="new-password" maxlength="1024">
+        </label>
+        <div class="err" id="otp-err"></div>
+        <p id="destination" dir="auto"></p>
+        <button class="btn" style="width:100%;margin-bottom:12px" data-i="confirm">Подтвердить</button>
+        <div class="row-between"><button type="button" class="link" id="resend" data-i="resend">Отправить код повторно</button>
+          <button type="button" class="link" id="back" data-i="back">Вернуться к входу</button></div>
+      </form>
+    </div>
+    <div class="foot">© 2026 AQYL Mentor · <span data-i="project_note2">учебный проект</span></div>
+  </div>
+</section>
+
+<!-- ======================= APP SHELL ======================= -->
+<div id="shell" class="shell hidden">
+  <header class="topbar">
+    <div class="brand"><svg width="34" height="34"><use href="#logo"/></svg><div>AQYL Mentor<small data-i="brand_sub">Cloud-native AI platform</small></div></div>
+    <div class="grow"></div>
+    <span class="ai-pill off" id="ai-pill"><i></i><span id="ai-text">…</span></span>
+    <div class="lang" data-lang-switch></div>
+    <button class="icon-btn" id="theme" title="Theme"><svg width="20" height="20"><use href="#i-moon"/></svg></button>
+    <div class="avatar" id="avatar">A</div>
+    <button class="icon-btn" id="logout" title="Logout"><svg width="20" height="20"><use href="#i-out"/></svg></button>
+  </header>
+  <aside class="side">
+    <nav class="nav" id="nav"></nav>
+    <div class="note"><b data-i="side_note_t">Совет</b><span data-i="side_note">Повторяйте материал через 1, 3 и 7 дней — так он запоминается надолго.</span></div>
+  </aside>
+  <main><div id="view"></div></main>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<canvas id="confetti"></canvas>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
