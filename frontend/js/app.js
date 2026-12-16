@@ -88,6 +88,8 @@
 
   /* ---------------- i18n / theme ---------------- */
   function applyI18n() {
+    $('#avatar').title = t('profile');
+    $('#avatar').setAttribute('aria-label', t('profile'));
     document.documentElement.lang = S.lang;
     $$('[data-i]:not([data-f]):not([data-k])').forEach(el => { el.textContent = t(el.dataset.i); });
     $$('[data-lang-switch]').forEach(box => {
@@ -236,7 +238,14 @@
   }
   function enterApp() {
     $('#login').classList.add('hidden'); $('#shell').classList.remove('hidden');
-    $('#avatar').textContent = (S.name || '?')[0].toUpperCase();
+    busy = true;
+    paintAvatar();
+    api('avatar').then(data => {
+      if (typeof data.photo === 'string' && data.photo.startsWith('data:image/jpeg;base64,')) photo = data.photo;
+    }).catch(() => photoFailed = true).finally(() => {
+      busy = false;
+      paintAvatar();
+    });
     api('health').then(h => { S.ai = h.ai; paintAi(); }).catch(() => { $('#ai-text').textContent = t('net_err'); });
     if (!location.hash.startsWith('#/')) location.hash = '#/home'; else route();
   }
@@ -285,7 +294,202 @@
     <g class="orbit rev"><g transform="translate(150 14)"><g class="counter"><rect x="-17" y="-17" width="34" height="34" rx="10" fill="#fff"/><path d="M-9 4a6 6 0 0 1 1-11 8 8 0 0 1 15 2 5 5 0 0 1-1 9z" fill="#1f8fe5"/></g></g>
       <g transform="translate(150 206)"><g class="counter"><rect x="-17" y="-17" width="34" height="34" rx="10" fill="#fff"/><path d="M-8 8h16l-4-9v-9h-8v9z" fill="#f5a524"/></g></g></g></svg>`;
 
+  const SCALE = [[95, 'A', 4.0], [90, 'A-', 3.67], [85, 'B+', 3.33], [80, 'B', 3.0], [75, 'B-', 2.67], [70, 'C+', 2.33], [65, 'C', 2.0], [60, 'C-', 1.67], [55, 'D+', 1.33], [50, 'D', 1.0], [0, 'F', 0]];
+  const grade = s => SCALE.find(r => s >= r[0]);
+  let photo = '', busy = false, photoFailed = false;
+  function paintAvatar() {
+    for (const el of $$('#avatar, #portrait')) {
+      el.textContent = Array.from(S.name || '?')[0].toUpperCase();
+      if (photo) {
+        const img = new Image();
+        img.alt = '';
+        img.src = photo;
+        el.replaceChildren(img);
+      }
+    }
+    if ($('#resetPhoto')) {
+      $('#resetPhoto').hidden = !photo;
+      $$('#identity button').forEach(b => b.disabled = busy);
+      $('#photoInfo').textContent = busy ? '…' : photoFailed ? t('load_error') : 'JPG · PNG · WebP';
+    }
+  }
+  const themes = ['space','almaty','astana','aurora','ocean','dunes'];
+  function scenery(key) {
+    const i = themes.indexOf(key);
+    if (i < 0) return '';
+    const stars = Array.from({length:47},(_,j)=>`<circle cx="${(j*137)%600}" cy="${(j*j*23)%178}" r="${j%3*.45+.4}" fill="white"/>`).join('');
+    const city = Array.from({length:22},(_,j)=>`<rect x="${j*29}" y="${105+j*j*7%55}" width="24" height="100" fill="#152658" stroke="#4678ae"/>`).join('');
+    const shapes = [
+      stars+'<circle cx="466" cy="90" r="51" fill="#938afe"/><path d="M440 46Q518 100 434 130A51 51 0 0 0 494 47Z" fill="#5747bc"/><ellipse cx="466" cy="90" rx="109" ry="15" stroke="#f6edff" stroke-width="4" fill="none" transform="rotate(-22 466 90)"/>',
+      '<circle cx="477" cy="66" r="35" fill="#ffe7b4"/><path fill="#608ac0" d="M0 170L205 74 311 120 417 23 512 116 570 75 600 94V220H0Z"/><path fill="#eefaff" d="M355 80L417 23 472 77 427 58 417 82 398 61Z"/><path fill="#174375" d="M0 193L199 104 393 166 551 110 600 140V220H0Z"/>',
+      stars+city+'<path d="M450 186Q466 116 429 69L469 100 509 69Q473 116 489 186" fill="#86cbe5" stroke="white" stroke-width="3"/><circle cx="469" cy="69" r="26" fill="#ffcd63"/><path d="M0 181H600V220H0Z" fill="#265098"/><path stroke="#ffde91" stroke-width="3" d="M427 186h85m-66 7h49m-40 8h30"/>',
+      stars+'<path d="M-30 43Q202 226 361 91T635 90" stroke="#62ffdc" stroke-width="47" opacity=".67" fill="none" style="filter:blur(18px)"/><path d="M0 220L366 164 408 178 540 135 600 170V220" fill="#12163f"/>',
+      '<circle cx="476" cy="69" r="31" fill="#fff3bf"/>'+['#37c7d1','#078aa9','#145987','#102f68'].map((c,j)=>`<path fill="${c}" transform="translate(0 ${j*23})" d="M0 107 Q80 70 160 110T326 114T483 105T650 108V230H0Z"/>`).join(''),
+      '<circle cx="475" cy="71" r="36" fill="#fff3b8"/><path fill="#dd8547" d="M0 173Q147 22 364 125Q462 82 600 105V220H0Z"/><path fill="#b64c39" d="M0 137Q282 222 600 75V220H0Z"/><path fill="#713046" d="M0 205Q310 74 600 201V220H0Z"/>'
+    ];
+    return `<svg class="scene ${key}" aria-hidden="true" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMid slice">${shapes[i]}</svg>`;
+  }
+  function accountMarkup() {
+    return `<section class="card controls">
+      <div class="actions"><button type="button" data-panel="rename">${t('editName')}</button>
+      <button type="button" data-panel="covers">${t('covers')}</button>
+      <button type="button" data-panel="passwords">${t('passEdit')}</button>
+      <button type="button" id="signOut">${t('signOut')}</button></div>
+      <form hidden id="rename"><label>${t('studentName')}<input class="input" autocomplete="nickname" required maxlength="50" value="${esc(S.name)}"></label><button class="btn">${t('commit')}</button></form>
+      <div hidden id="covers"><div class="swatches">${themes.map((key,i)=>`<button data-cover="${key}">${scenery(key)}<span>${t('skies')[i]}</span></button>`).join('')}</div>
+      <input type="file" hidden id="myCover" accept="image/jpeg,image/png,image/webp"><button id="chooseCover">${t('personal')}</button> <small>JPG · PNG · WebP ≤ 10 MB</small></div>
+      <form hidden id="passwords">${['previous','nextPass','repeatPass'].map((k,i)=>`<label>${t(k)}<input class="input" type="password" required minlength="${i?8:1}" maxlength="1024" autocomplete="${i?'new':'current'}-password"></label>`).join('')}
+      <button class="btn">${t('commit')}</button><small>${t('relogin')}</small></form>
+      <div id="accountInfo" role="status"></div></section>`;
+  }
+  function bindAccount(v) {
+    const info = $('#accountInfo',v), art = $('#art',v);
+    let pending = true;
+    function paint(key) {
+      art.innerHTML = scenery(key);
+      if (typeof key === 'string' && key.startsWith('data:image/jpeg;base64,')) {
+        const img = new Image();
+        img.alt = ''; img.src = key; art.replaceChildren(img);
+      }
+      $$('[data-cover]',v).forEach(b => b.setAttribute('aria-pressed',String(b.dataset.cover === key)));
+    }
+    async function cover(value) {
+      pending = true;
+      $$('#covers button',v).forEach(b=>b.disabled=true);
+      try {
+        if (value) {
+          const key = typeof value === 'string' ? value : await encodeImage(value,1200,480);
+          await post('cover',{photo:key});
+          paint(key); info.textContent=t('done');
+        } else paint((await api('cover')).photo || 'aurora');
+      } catch(e) { info.textContent = e.message === 'image' ? t('badPhoto') : t('load_error'); }
+      finally { pending=false; $$('#covers button',v).forEach(b=>b.disabled=false); }
+    }
+    paint('aurora'); cover();
+    $$('[data-cover]',v).forEach(b=>b.onclick=()=>cover(b.dataset.cover));
+    const file = $('#myCover',v);
+    $('#chooseCover',v).onclick=()=>file.click();
+    file.onchange=()=>{ if (!pending && file.files[0]) cover(file.files[0]); file.value=''; };
+    const toggles = $$('[data-panel]',v);
+    for (const b of toggles) {
+      b.setAttribute('aria-expanded','false');
+      b.setAttribute('aria-controls',b.dataset.panel);
+      b.onclick=()=>{
+        info.textContent='';
+        for (const other of toggles) {
+          const panel=$('#'+other.dataset.panel,v);
+          panel.hidden = other!==b || !panel.hidden;
+          other.setAttribute('aria-expanded',String(!panel.hidden));
+          if (panel.hidden && panel.id==='passwords') panel.reset();
+        }
+      };
+    }
+    $('#signOut',v).onclick=()=>$('#logout').click();
+    for (const form of $$('.controls form',v)) form.onsubmit=async e=>{
+      e.preventDefault();
+      const btn=$('button',form), [a,b,c]=$$('input',form).map(el=>el.value);
+      btn.disabled=true; info.textContent='';
+      try {
+        if (form.id==='rename') {
+          const result=await post('auth/name',{name:a.trim()});
+          S.name=result.name;
+          if ($('#identity h1')) $('#identity h1').textContent=S.name;
+          if ($('#rename input')) $('#rename input').value=S.name;
+          paintAvatar(); info.textContent=t('done');
+        } else {
+          if (b!==c) throw Error('passMismatch');
+          await post('auth/password',{current:a,password:b});
+          form.reset(); location.replace(location.pathname);
+        }
+      } catch(err) {
+        const k=err.message==='credentials'?'wrongOld':err.message;
+        info.textContent=Object.hasOwn(I18N.ru,k)?t(k):t('net_err');
+      } finally { btn.disabled=false; }
+    };
+  }
+
+  async function encodeImage(file,w,h) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10485760) throw Error('image');
+    const img = await createImageBitmap(file).catch(()=>{ throw Error('image'); });
+    try {
+      const canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      const ctx=canvas.getContext('2d'), scale=Math.max(w/img.width,h/img.height);
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,(w-img.width*scale)/2,(h-img.height*scale)/2,img.width*scale,img.height*scale);
+      return canvas.toDataURL('image/jpeg',.83);
+    } finally { img.close(); }
+  }
+  async function changePhoto(file) {
+    if (busy) return;
+    busy = true;
+    paintAvatar();
+    let next = '';
+    try {
+      if (file) next = await encodeImage(file,320,320);
+      await post('avatar', {photo:next});
+      photo = next;
+      photoFailed = false;
+      toast(t('photoSaved'));
+    } catch {
+      toast(t(next || !file ? 'net_err' : 'badPhoto'), true);
+    } finally {
+      busy = false;
+      paintAvatar();
+    }
+  }
+  function weighted(rows) {
+    const tc = rows.reduce((a, r) => a + (+r.c || 0), 0);
+    const g = tc ? rows.reduce((a,r) => a + grade(Math.max(0,Math.min(100,+r.s || 0)))[2] * (+r.c || 0),0) / tc : 0;
+    return {tc,g};
+  }
+  async function profile(v) {
+    v.innerHTML = `<section class="student">
+      <div id="identity"><div id="art"></div>
+        <div class="avatar" id="portrait"></div>
+        <div><small>${t('profile')}</small><h1>${esc(S.name)}</h1>
+        <input hidden id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+        <button id="uploadPhoto">${t('photo')}</button>
+        <button id="resetPhoto">${t('resetPhoto')}</button>
+        <small id="photoInfo" aria-live="polite"></small></div>
+      </div>
+      <a href="#/gpa" class="card" id="academic"><span class="skeleton"></span></a>
+    </section>
+    ${accountMarkup()}<section class="card recent"><div class="recentHead"><h2>${t('recent')}</h2><a href="#/history">${t('nav_hist')} ↗</a></div>
+    <div id="events"><div class="skeleton"></div></div></section>`;
+    paintAvatar();
+    bindAccount(v);
+    const input = $('#photoFile',v);
+    $('#uploadPhoto',v).onclick = () => input.click();
+    input.onchange = () => {
+      if (input.files[0]) changePhoto(input.files[0]);
+      input.value = '';
+    };
+    $('#resetPhoto',v).onclick = () => changePhoto(null);
+    const academic = $('#academic',v), events = $('#events',v);
+    await Promise.all([
+      api('gpa').then(data => {
+        const {tc,g} = weighted(data.rows || []);
+        academic.innerHTML = `<div class="dial" style="--arc:${g*90}deg"><b>${tc ? g.toFixed(2) : '—'}<small>/ 4.00</small></b></div>
+        <div><strong>${t('gpa_your')}</strong><p>${tc ? t('gpa_target')+' · '+Number(data.target).toFixed(2) : t('noGpa')}</p>
+        <span>${t('nav_gpa')} ↗</span></div>`;
+      }).catch(() => academic.textContent = t('load_error')),
+      api('history').then(h => {
+        const items = [
+          ...h.messages.filter(m=>m.role==='user').map(m=>[m.ts,'chat',m.text,'i-chat']),
+          ...h.results.map(r=>[r.ts,'quiz',r.topic,'i-quiz',Number(r.score)+'/'+Number(r.total)]),
+          ...h.notes.map(n=>[n.ts,'notes',n.object_id.split('/').pop(),'i-hist'])
+        ].sort((a,b)=>new Date(b[0])-new Date(a[0]));
+        events.innerHTML = items.slice(0,5).map(([ts,type,title,icon,score]) =>
+          `<a class="activity" href="#/history/${type}"><svg width="22" height="22"><use href="#${icon}"/></svg>
+          <div><small>${t('h_'+type)} · ${new Date(ts).toLocaleString(locale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small>
+          <b>${esc(title)}</b></div><strong>${score || '›'}</strong></a>`).join('') || `<p>${t('noActivity')}</p>`;
+      }).catch(() => events.textContent = t('load_error'))
+    ]);
+  }
+
   const VIEWS = {
+    profile,
     async home(v) {
       const tip = t('tips')[new Date().getDate() % t('tips').length];
       const quick = [['tutor', 'i-chat', 'q_tutor'], ['quiz', 'i-quiz', 'q_quiz'], ['plan', 'i-cal', 'q_plan'], ['gpa', 'i-gpa', 'q_gpa']];
@@ -438,8 +642,8 @@
         <button class="btn" id="go">${t('plan_go')}</button></div></div><div id="out"></div>`;
       const rows = () => {
         $('#rows', v).innerHTML = `<div class="exam-row" style="font-size:12px;color:var(--muted);font-weight:600"><span>${t('exam_name')}</span><span>${t('exam_date')}</span><span>${t('exam_diff')}</span><span></span></div>` +
-          exams.map((e, i) => `<div class="exam-row"><input class="input" data-f="name" data-i="${i}" value="${esc(e.name)}" maxlength="60"><input class="input" type="date" data-f="date" data-i="${i}" value="${esc(e.date)}">
-          <select data-f="diff" data-i="${i}">${[1, 2, 3, 4, 5].map(n => `<option ${n === e.diff ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="x" data-del="${i}" aria-label="remove">✕</button></div>`).join('');
+          exams.map((e, i) => `<div class="exam-row"><label><span>${t('exam_name')}</span><input class="input" data-f="name" data-i="${i}" value="${esc(e.name)}" maxlength="60"></label><label><span>${t('exam_date')}</span><input class="input" type="date" data-f="date" data-i="${i}" value="${esc(e.date)}"></label>
+          <label><span>${t('exam_diff')}</span><select data-f="diff" data-i="${i}">${[1, 2, 3, 4, 5].map(n => `<option ${n === e.diff ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="x" data-del="${i}" aria-label="remove">✕</button></div>`).join('');
         $$('[data-f]', v).forEach(el => el.oninput = () => { exams[+el.dataset.i][el.dataset.f] = el.dataset.f === 'diff' ? +el.value : el.value; });
         $$('[data-del]', v).forEach(b => b.onclick = () => { exams.splice(+b.dataset.del, 1); rows(); });
       };
@@ -467,8 +671,6 @@
     },
 
     async gpa(v, saved) {
-      const SCALE = [[95, 'A', 4.0], [90, 'A-', 3.67], [85, 'B+', 3.33], [80, 'B', 3.0], [75, 'B-', 2.67], [70, 'C+', 2.33], [65, 'C', 2.0], [60, 'C-', 1.67], [55, 'D+', 1.33], [50, 'D', 1.0], [0, 'F', 0]];
-      const grade = s => SCALE.find(r => s >= r[0]);
       const N = { ru: ['Операционные системы', 'Базы данных', 'Алгоритмы', 'Веб-разработка', 'Английский язык'], kk: ['Операциялық жүйелер', 'Деректер қорлары', 'Алгоритмдер', 'Веб-әзірлеу', 'Ағылшын тілі'], en: ['Operating Systems', 'Databases', 'Algorithms', 'Web Development', 'English'] }[S.lang];
       let rows = N.map((n, i) => ({ n, c: [5, 4, 3, 5, 3][i], s: [92, 85, 78, 96, 88][i] })), target = 3.5, rem = 30;
       if (saved.rows) {
@@ -485,7 +687,7 @@
           <label class="field"><span>${t('gpa_rem')}</span><input class="input" type="number" min="1" max="200" id="gr" value="${rem}"></label><div id="gn" style="font-weight:600"></div></div></div></div>`;
       let shown = 0;
       const calc = () => {
-        const tc = rows.reduce((a, r) => a + (+r.c || 0), 0), g = tc ? rows.reduce((a, r) => a + grade(Math.max(0, Math.min(100, +r.s || 0)))[2] * (+r.c || 0), 0) / tc : 0;
+        const {tc,g} = weighted(rows);
         const el = $('#gv', v), from = shown, t0 = performance.now(); shown = g;
         (function f(now) { const p = Math.min(1, (now - t0) / 500); el.textContent = (from + (g - from) * p).toFixed(2); if (p < 1) requestAnimationFrame(f); })(t0);
         $('#gc', v).textContent = `${tc} ${t('gpa_credits')}`;
@@ -493,8 +695,8 @@
         $('#gn', v).innerHTML = need <= 0 ? `<span style="color:var(--teal)">✓ ${t('gpa_ok')}</span>` : need > 4 ? `<span style="color:var(--rose)">${t('gpa_impossible')}</span>` : `${t('gpa_need')}: <span style="color:var(--blue);font-size:22px">${need.toFixed(2)}</span>`;
       };
       const draw = () => {
-        $('#gb', v).innerHTML = rows.map((r, i) => `<tr><td><input class="input" data-k="n" data-i="${i}" value="${esc(r.n)}"></td><td><input class="input" type="number" min="1" max="30" data-k="c" data-i="${i}" value="${r.c}"></td>
-          <td><input class="input" type="number" min="0" max="100" data-k="s" data-i="${i}" value="${r.s}"></td><td><b data-l="${i}" style="color:var(--blue)">${grade(+r.s || 0)[1]}</b></td><td><button class="x" data-d="${i}">✕</button></td></tr>`).join('');
+        $('#gb', v).innerHTML = rows.map((r, i) => `<tr><td data-label="${t('course')}"><input class="input" aria-label="${t('course')}" data-k="n" data-i="${i}" value="${esc(r.n)}"></td><td data-label="${t('credits')}"><input class="input" type="number" min="1" max="30" aria-label="${t('credits')}" data-k="c" data-i="${i}" value="${r.c}"></td>
+          <td data-label="${t('score')}"><input class="input" type="number" min="0" max="100" aria-label="${t('score')}" data-k="s" data-i="${i}" value="${r.s}"></td><td><b data-l="${i}" style="color:var(--blue)">${grade(+r.s || 0)[1]}</b></td><td><button class="x" data-d="${i}">✕</button></td></tr>`).join('');
         $$('[data-k]', v).forEach(el => el.oninput = () => { const i = +el.dataset.i; rows[i][el.dataset.k] = el.dataset.k === 'n' ? el.value : +el.value; const l = $(`[data-l="${i}"]`, v); if (l) l.textContent = grade(Math.max(0, +rows[i].s || 0))[1]; calc(); });
         $$('[data-d]', v).forEach(b => b.onclick = () => { rows.splice(+b.dataset.d, 1); draw(); calc(); });
       };
@@ -517,7 +719,7 @@
     },
 
     async history(v) {
-      let h = { messages: [], results: [], notes: [] }, tab = 'chat';
+      let h = { messages: [], results: [], notes: [] }, tab = location.hash.match(/^#\/history\/(quiz|notes)$/)?.[1] || 'chat';
       v.innerHTML = head(t('hist_t'), t('hist_sub')) + `<div class="tabs" id="tabs"></div><div class="card" id="hb"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:80%;margin-top:12px"></div></div><button class="btn ghost sm" id="clr" style="margin-top:16px">${t('h_clear')}</button>`;
       const fmt = ts => new Date(ts).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       const draw = () => {

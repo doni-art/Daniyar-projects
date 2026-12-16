@@ -66,7 +66,32 @@ def profile(user):
         name = user["email"].split("@")[0]
     else:
         raise AuthError(401, "expired")
+    custom = (user.get("user_metadata") or {}).get("aqyl_name")
+    if isinstance(custom, str) and 0 < len(custom.strip()) <= 50 and custom.isprintable():
+        name = custom.strip()
     return {"id": uuid.UUID(user["id"]).hex, "name": name}
+
+
+def update_account(action, body, user, token):
+    if action == "name":
+        name = body.get("name")
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 50 or not name.isprintable():
+            raise AuthError(400, "invalidName")
+        provider("user", {"data": {"aqyl_name": name.strip()}}, token=token, method="PUT")
+        return {"name": name.strip()}, []
+    current, new = body.get("current"), body.get("password")
+    if not isinstance(current, str) or not 1 <= len(current) <= 1024:
+        raise AuthError(400, "credentials")
+    if not isinstance(new, str) or not 8 <= len(new) <= 1024:
+        raise AuthError(400, "minimum")
+    if new == current:
+        raise AuthError(400, "different")
+    verified = provider("token?grant_type=password", {"email": user["email"], "password": current})
+    if not verified.get("access_token") or verified.get("user", {}).get("id") != user["id"]:
+        raise AuthError(400, "credentials")
+    provider("user", {"password": new, "current_password": current},
+             token=verified["access_token"], method="PUT")
+    return authenticate("logout", {})
 
 
 def authenticate(action, body):

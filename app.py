@@ -1,5 +1,6 @@
 """Azure App Service entry point for AQYL Mentor."""
 
+import base64
 import json
 import mimetypes
 import auth
@@ -69,7 +70,11 @@ def serve_api(environ, start_response, path, method):
                     "auth_configured": bool(auth.URL and auth.KEY)}
         else:
             token = auth.access_token(environ)
-            account = auth.profile(auth.provider("user", token=token))
+            user = auth.provider("user", token=token)
+            account = auth.profile(user)
+            if path in ("/api/auth/name", "/api/auth/password") and method == "POST":
+                data, extra = auth.update_account(action, body, user, token)
+                return send(start_response, 200, json.dumps(data).encode(), headers + extra, method)
             store = StudentStore(account["id"], token)
             if path == "/api/auth/me" and method == "GET":
                 data = account
@@ -87,6 +92,23 @@ def serve_api(environ, start_response, path, method):
 
 
 def study_request(path, method, body, store):
+    if path in ("/api/avatar", "/api/cover") and method in ("GET", "POST"):
+        cover = path == "/api/cover"
+        if method == "GET":
+            return store.avatar(cover=cover)
+        photo = body.get("photo")
+        prefix = "data:image/jpeg;base64,"
+        if not isinstance(photo, str) or len(photo) > (950000 if cover else 220000):
+            raise ValueError
+        if cover and photo in ("space", "almaty", "astana", "aurora", "ocean", "dunes"):
+            return store.avatar(photo, cover=True)
+        if photo:
+            if not photo.startswith(prefix):
+                raise ValueError
+            raw = base64.b64decode(photo[len(prefix):], validate=True)
+            if not raw.startswith(bytes.fromhex("ffd8ff")) or not raw.endswith(bytes.fromhex("ffd9")):
+                raise ValueError
+        return store.avatar(photo, cover=cover)
     if method == "GET":
         if path in {"/api/gpa", "/api/plan"}:
             return store.read(path.split("/")[-1])

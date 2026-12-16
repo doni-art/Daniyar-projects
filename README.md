@@ -6,6 +6,14 @@
 
 AQYL Mentor helps students turn lecture notes into practice questions, plan revision around exam dates and track grades. The interface supports **Kazakh, Russian and English** in light and dark themes.
 
+[Описание проекта на русском языке (Word)](docs/AQYL-Mentor.docx)
+
+### Student profile
+
+Select your initial or photo in the header to open your profile. View your saved GPA, target and five recent activities. Change your display name, upload a photo, select one of six animated covers or upload your own. The browser crops and compresses images before saving them to private Supabase Storage. Password changes require the current password and a new sign-in.
+
+On phones, navigation moves to the bottom and courses and exams appear as individual cards.
+
 ### From notes to a practice quiz
 
 1. Paste notes or upload a text-based PDF, DOCX, PPTX, TXT or Markdown file.
@@ -24,7 +32,7 @@ The tutor saves questions and replies together. The exam planner allocates daily
 | Identity | [Supabase Auth](auth.py), email codes and an HTTP-only session cookie |
 | Persistence | [PostgreSQL and private file storage](database.py) with per-user access policies |
 
-Uploads are limited to 2 MB. Quiz generation uses up to 12,000 characters. Questions and study text can be sent to Gemini. Use non-sensitive study material. The history deletion action removes saved conversations, quiz results and uploaded notes for the signed-in account.
+Study files are limited to 2 MB. Profile images accept JPEG, PNG and WebP up to 10 MB. Quiz generation uses up to 12,000 characters. Questions and study text can be sent to Gemini. Use non-sensitive study material. The history deletion action removes saved conversations, quiz results and uploaded notes for the signed-in account.
 
 ### Run locally
 

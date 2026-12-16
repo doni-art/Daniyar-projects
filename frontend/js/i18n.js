@@ -1,6 +1,8 @@
 /* UI dictionary: ru / kk / en */
 window.I18N = {
   ru: {
+    editName: "Изменить имя", covers: "Обложка", passEdit: "Сменить пароль", signOut: "Выйти из аккаунта", studentName: "Имя студента", commit: "Сохранить", personal: "Своя обложка", previous: "Текущий пароль", nextPass: "Новый пароль", repeatPass: "Повторите пароль", relogin: "Минимум 8 символов. После смены пароля войдите заново.", done: "Сохранено", passMismatch: "Пароли не совпадают.", wrongOld: "Неверный текущий пароль.", invalidName: "Введите имя до 50 символов.", different: "Новый пароль должен отличаться от прежнего.", skies: ["Космос", "Горы Алматы", "Ночная Астана", "Сияние", "Океан", "Дюны"],
+    profile: "Профиль студента", photo: "Выбрать фото", resetPhoto: "Убрать фото", photoSaved: "Фото обновлено", badPhoto: "Выберите JPG, PNG или WebP до 10 МБ", recent: "Последняя активность", noGpa: "Сохраните оценки в калькуляторе", noActivity: "Здесь появятся ваши диалоги, тесты и конспекты.",
     quiz_partial: "Готово вопросов — {n} из {total}. Для большего теста добавьте материал.",
     brand_sub: "Cloud-native AI platform",
     art_title: "Учитесь быстрее с AI-помощником",
@@ -37,6 +39,8 @@ window.I18N = {
     tip_t: "Совет дня"
   },
   kk: {
+    editName: "Атты өзгерту", covers: "Мұқаба", passEdit: "Құпиясөзді өзгерту", signOut: "Аккаунттан шығу", studentName: "Студенттің аты", commit: "Сақтау", personal: "Өз мұқабам", previous: "Қазіргі құпиясөз", nextPass: "Жаңа құпиясөз", repeatPass: "Құпиясөзді қайталаңыз", relogin: "Кемінде 8 таңба. Өзгерткен соң қайта кіріңіз.", done: "Сақталды", passMismatch: "Құпиясөздер сәйкес емес.", wrongOld: "Қазіргі құпиясөз қате.", invalidName: "50 таңбаға дейін ат енгізіңіз.", different: "Жаңа құпиясөз бұрынғысынан өзгеше болуы керек.", skies: ["Ғарыш", "Алматы таулары", "Түнгі Астана", "Шұғыла", "Мұхит", "Құм төбелер"],
+    profile: "Студент профилі", photo: "Сурет таңдау", resetPhoto: "Суретті өшіру", photoSaved: "Сурет жаңартылды", badPhoto: "10 МБ дейінгі JPG, PNG немесе WebP таңдаңыз", recent: "Соңғы әрекеттер", noGpa: "Бағаларыңызды калькуляторда сақтаңыз", noActivity: "Мұнда диалогтар, тесттер мен конспектілер көрсетіледі.",
     quiz_partial: "{total} сұрақтың {n} сұрағы дайын. Көбірек сұрақ үшін қосымша материал енгізіңіз.",
     brand_sub: "Cloud-native AI platform",
     art_title: "AI-көмекшімен жылдам оқыңыз",
@@ -73,6 +77,8 @@ window.I18N = {
     tip_t: "Күн кеңесі"
   },
   en: {
+    editName: "Edit name", covers: "Cover", passEdit: "Change password", signOut: "Sign out", studentName: "Student name", commit: "Save", personal: "Upload cover", previous: "Current password", nextPass: "New password", repeatPass: "Repeat password", relogin: "Use at least 8 characters. Sign in again after changing your password.", done: "Saved", passMismatch: "Passwords do not match.", wrongOld: "Incorrect current password.", invalidName: "Enter a name up to 50 characters.", different: "Choose a different password.", skies: ["Space", "Almaty peaks", "Astana at night", "Aurora", "Ocean", "Dunes"],
+    profile: "Student profile", photo: "Choose photo", resetPhoto: "Remove photo", photoSaved: "Photo updated", badPhoto: "Choose a JPG, PNG or WebP up to 10 MB", recent: "Recent activity", noGpa: "Save your grades in the calculator", noActivity: "Your chats, quizzes and notes will appear here.",
     quiz_partial: "Generated {n} of {total} questions. Add more material for a longer quiz.",
     brand_sub: "Cloud-native AI platform",
     art_title: "Learn faster with an AI study partner",

@@ -17,7 +17,7 @@ class StudentStore:
         self.owner = str(uuid.UUID(account_id))
         self.token = token
 
-    def request(self, path, method="GET", data=None, prefer="return=minimal"):
+    def request(self, path, method="GET", data=None, prefer="return=minimal", *, avatar=False):
         binary = isinstance(data, bytes)
         headers = {
             "apikey": auth.KEY,
@@ -25,6 +25,9 @@ class StudentStore:
             "Content-Type": "application/octet-stream" if binary else "application/json",
             "Prefer": prefer,
         }
+        if avatar and method == "POST":
+            headers["x-upsert"] = "true"
+            headers["cache-control"] = "max-age=0"
         if data is not None and not binary:
             data = json.dumps(data).encode()
         request = Request(auth.URL + path, method=method, headers=headers, data=data)
@@ -32,12 +35,27 @@ class StudentStore:
             with urlopen(request, timeout=15) as response:
                 return json.loads(response.read() or b"null")
         except HTTPError as error:
+            if avatar and method == "GET" and error.code in (400, 404):
+                try:
+                    detail = json.loads(error.read())
+                except ValueError:
+                    raise StorageError from error
+                if str(detail.get("statusCode")) == "404" or detail.get("error") == "NoSuchKey":
+                    return {"photo": ""}
             print("Supabase", method, error.code, flush=True)
             if error.code == 401:
                 raise auth.AuthError(401, "expired") from error
             raise StorageError from error
         except (OSError, URLError, ValueError) as error:
             raise StorageError from error
+
+    def avatar(self, photo=None, *, cover=False):
+        filename = "cover" if cover else "avatar"
+        path = f"aqyl-notes/{self.owner}/profile/{filename}.json"
+        if photo is None:
+            return self.request("/storage/v1/object/authenticated/" + path, avatar=True)
+        self.request("/storage/v1/object/" + path, "POST", {"photo": photo}, avatar=True)
+        return {"ok": True}
 
     def record(self, kind, payload):
         self.request("/rest/v1/aqyl_history", "POST", {"kind": kind, "payload": payload})
